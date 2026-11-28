@@ -3,7 +3,7 @@
      so edits you upload reach the device the next time it is online.
    - Bible text (data/NN.json): cache first. The page downloads all 66 books into
      DATA_CACHE in the background; bump DATA_CACHE only when the text itself changes. */
-const CORE_CACHE = "core-v1";
+const CORE_CACHE = "core-v2";
 const DATA_CACHE = "bible-data-v1";
 const CORE_FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./data/meta.json",
@@ -17,7 +17,8 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CORE_CACHE && k !== DATA_CACHE).map(k => caches.delete(k))))
+      // only clear older copies of our own caches; leave user-imported data (bible-user-*) alone
+      .then(keys => Promise.all(keys.filter(k => (k.startsWith("core-") && k !== CORE_CACHE) || (k.startsWith("bible-data-") && k !== DATA_CACHE)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
