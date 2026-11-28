@@ -201,8 +201,10 @@ header,main,nav.bottom{padding-left:env(safe-area-inset-left,0px);padding-right:
         <div class="seg" id="orSeg" style="align-self:flex-start;margin-top:8px"><button data-o="auto">자동</button><button data-o="portrait">세로 고정</button><button data-o="landscape">가로 고정</button></div></div>
       <div class="set"><div>배치<span class="hint">나란히: 언어별 열 · 세로: 절마다 언어를 위아래로</span></div>
         <div class="seg" id="layoutSeg"><button data-l="auto">자동</button><button data-l="side">나란히</button><button data-l="stack">세로</button></div></div>
-      <div class="set"><div>영어 번역본<span class="hint">KJV 흠정역 · WEB 현대 영어</span></div>
-        <div class="seg" id="enSeg"><button data-e="kjv">KJV</button><button data-e="web">WEB</button></div></div>
+      <div class="set"><div>영어 번역본<span class="hint">KJV 흠정역 · WEB 현대 영어 · ESV</span></div>
+        <div class="seg" id="enSeg"><button data-e="kjv">KJV</button><button data-e="web">WEB</button><button data-e="esv">ESV</button></div></div>
+      <div class="set"><div>ESV 본문<span class="hint" id="esvState">확인 중…</span></div>
+        <div style="display:flex;gap:6px;flex:none"><label class="offbtn" id="esvPick">파일 불러오기<input type="file" id="esvFile" accept=".json,application/json" hidden></label><button class="offbtn" id="esvDel" hidden>삭제</button></div></div>
       <div class="set"><div>후리가나 (ふりがな)</div><button class="sw" id="swRuby"></button></div>
       <div class="set"><div>예수님 말씀 빨간 글씨<span class="hint">영어 본문에만 표시됩니다</span></div><button class="sw" id="swRed"></button></div>
       <div class="set"><div>글자 크기</div><div class="fsz"><button id="fsDown">−</button><span id="fsVal">18</span><button id="fsUp">+</button></div></div>
@@ -297,11 +299,12 @@ async function render(keepScroll){
   location.hash=`b${b}-c${c}`;
   store.set("book",b); store.set("ch",c);
   let data;
+  if(S.en==="esv"&&!ESV){ await loadEsv(); if(!ESV){ S.en="kjv"; save(); renderChips(); } }
   try{ data=await fetchBook(b); }catch(e){ $("main").innerHTML='<div class="loading">본문을 불러오지 못했습니다. 새로고침해 주십시오.</div>'; return; }
   if(S.book!==b||S.ch!==c) return;
   const cols=activeCols();
   if(!cols.length){ $("main").innerHTML='<div class="loading">위에서 언어를 하나 이상 켜 주십시오.</div>'; return; }
-  const src=id=>id==="en"?data[S.en]:data[id];
+  const src=id=>id!=="en"?data[id]:(S.en==="esv"?ESV[b-1]:data[S.en]);
   const nv=Math.max(...["ja","kjv","web","zh"].map(k=>(data[k][c-1]||[]).length));
   const tpl=`repeat(${cols.length},minmax(0,1fr))`;
   const head=`<div class="colhead" style="grid-template-columns:${tpl}">${cols.map(id=>`<div>${LANG[id].label} · ${id==="en"?S.en.toUpperCase():LANG[id].sub}</div>`).join("")}</div>`;
@@ -388,7 +391,7 @@ function syncSettings(){
 }
 $("themes").onclick=e=>{const t=e.target.closest("[data-th]");if(!t)return;S.theme=t.dataset.th;save();syncSettings();applyLook()};
 $("layoutSeg").onclick=e=>{const t=e.target.closest("[data-l]");if(!t)return;S.layout=t.dataset.l;save();syncSettings();applyLook();render(true)};
-$("enSeg").onclick=e=>{const t=e.target.closest("[data-e]");if(!t)return;S.en=t.dataset.e;save();syncSettings();renderChips();render(true)};
+$("enSeg").onclick=e=>{const t=e.target.closest("[data-e]");if(!t||t.disabled)return;S.en=t.dataset.e;save();syncSettings();renderChips();render(true)};
 $("swRuby").onclick=()=>{S.ruby=!S.ruby;save();syncSettings();applyLook()};
 $("swRed").onclick=()=>{S.red=!S.red;save();syncSettings();applyLook()};
 $("fsDown").onclick=()=>{S.fs=Math.max(12,S.fs-1);save();syncSettings();applyLook()};
@@ -536,6 +539,88 @@ async function ensureOffline(){
   offBusy=false;
 }
 $("offRetry").onclick=ensureOffline;
+
+/* ---------- ESV: imported from a file on this device and kept only here (never uploaded) ---------- */
+const USER_CACHE="bible-user-v1";
+const ESV_KEY=()=>new URL("user/esv.json",location.href).href;
+let ESV=null;
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const tokText=x=>Array.isArray(x)?String(x[0]??""):String(x);
+function joinRaw(v){
+  return v.map(tokText).join(" ").replace(/\s+([,.;:!?\]’)])/g,"$1").replace(/([\[(])\s+/g,"$1").replace(/\s{2,}/g," ").trim();
+}
+function joinTokens(v){ const t=joinRaw(v); return t?esc(t):'<span class="merged">(없음)</span>'; }
+/* ESV psalms open with an editorial heading glued to verse 1. Heading words carry no Strong's number
+   (a heading "Lord" is tagged dvnNm only), so split it off and show it like the other psalm titles. */
+const SMALLW=new Set(["a","an","the","of","and","or","in","to","for","with","from","over","upon","at","on","by","like","as","but","nor","into","than","that","who","is"]);
+const STOPW=new Set(["A","Of","To"]);
+const hasAttr=t=>Array.isArray(t)&&t.length>1;
+const hasNum=t=>hasAttr(t)&&/[HG]\d/.test(String(t[1]));
+const wordsOf=s=>s.match(/[A-Za-z’']+/g)||[];
+function titleCase(s,firstUpper=true){
+  const ws=wordsOf(s); if(!ws.length) return !firstUpper;
+  if(firstUpper&&!/[A-Z]/.test(ws[0][0])) return false;
+  return ws.every(w=>/[A-Z]/.test(w[0])||SMALLW.has(w.toLowerCase()));
+}
+function headingLen(v){
+  if(!v.length||hasAttr(v[0])||!titleCase(tokText(v[0]))) return 0;
+  let i=1;
+  while(i<v.length&&tokText(v[i])==="Lord"&&hasAttr(v[i])&&!hasNum(v[i])){
+    i++; if(i>=v.length) break;
+    const core=tokText(v[i]).replace(/^(’s|[,?!:;])\s*/,""), ws=wordsOf(core);
+    const ok=!hasAttr(v[i])&&titleCase(core,false)&&!(ws.length&&STOPW.has(ws[0]))&&(i+1>=v.length||/^[A-Z]/.test(tokText(v[i+1])));
+    if(ok) i++; else break;
+  }
+  if(i===1&&wordsOf(tokText(v[0])).length<2) return 0;
+  return i;
+}
+function psalmVerse1(v){
+  const k=headingLen(v); if(!k) return joinTokens(v);
+  return `<span class="pt">${esc(joinRaw(v.slice(0,k)))}</span>`+joinTokens(v.slice(k));
+}
+function convertEsv(obj){
+  const books=obj&&obj.books;
+  if(!books||typeof books!=="object") throw new Error("ESV 형식의 파일이 아닙니다.");
+  const names=Object.keys(books);
+  if(names.length!==66) throw new Error(`66권이 아니라 ${names.length}권이 들어 있습니다.`);
+  const out=names.map((n,bi)=>books[n].map(ch=>ch.map((v,vi)=>bi===18&&vi===0?psalmVerse1(v):joinTokens(v))));
+  // align with the KJV verse numbering the other translations share
+  const j3=out[63][0]; if(j3&&j3.length===15){ j3[13]=j3[13]+" "+j3[14]; j3.length=14; }
+  const r12=out[65][11]; if(r12&&r12.length===18&&/merged/.test(r12[17])) r12.length=17;
+  if(META) for(let i=0;i<66;i++) if(out[i].length!==META.chapters[i]) throw new Error(`${KO[i]}의 장 수가 맞지 않습니다.`);
+  return out;
+}
+async function loadEsv(){
+  try{ const c=await caches.open(USER_CACHE); const r=await c.match(ESV_KEY()); if(r) ESV=await r.json(); }catch(e){}
+  esvUI(); return ESV;
+}
+function esvUI(){
+  const has=!!ESV;
+  $("esvState").textContent=has?"이 기기에 저장됨 · GitHub에는 올라가지 않습니다.":"ESV.json 파일을 한 번 불러오면 이 기기에만 저장됩니다.";
+  $("esvDel").hidden=!has;
+  $("esvPick").firstChild.textContent=has?"다시 불러오기":"파일 불러오기";
+  const b=$("enSeg").querySelector('[data-e="esv"]'); b.disabled=!has; b.style.opacity=has?"":".4";
+}
+$("esvFile").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
+  $("esvState").textContent="불러오는 중…";
+  try{
+    const obj=JSON.parse((await f.text()).replace(/^﻿/,""));
+    const data=convertEsv(obj);
+    const c=await caches.open(USER_CACHE);
+    await c.put(ESV_KEY(),new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json"}}));
+    ESV=data; S.en="esv"; save(); esvUI(); syncSettings(); renderChips(); render(true);
+    $("esvState").textContent="불러오기 완료 · 이 기기에 저장되었습니다.";
+  }catch(err){
+    $("esvState").textContent="불러오지 못했습니다: "+(err&&err.message||err);
+  }
+});
+$("esvDel").onclick=async()=>{
+  try{ const c=await caches.open(USER_CACHE); await c.delete(ESV_KEY()); }catch(e){}
+  ESV=null; if(S.en==="esv"){ S.en="kjv"; save(); renderChips(); render(true); }
+  esvUI(); syncSettings();
+};
+loadEsv();
 
 /* ---------- rotation lock ---------- */
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
