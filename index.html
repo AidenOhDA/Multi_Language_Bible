@@ -27,6 +27,8 @@ html[data-theme=black]{--bg:#000000;--panel:#121212;--ink:#d8d4cc;--muted:#7f796
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+html[lang=ja] body{font-family:-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+html[lang=zh-Hant] body{font-family:-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ---------- top: language chips ---------- */
@@ -154,10 +156,10 @@ header,main,nav.bottom{padding-left:env(safe-area-inset-left,0px);padding-right:
 .fsz{display:flex;align-items:center;gap:6px}
 .fsz button{width:38px;height:36px;border:1px solid var(--line);border-radius:9px;font-size:16px}
 .fsz span{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
-.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:10px 4px;margin-top:10px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px 4px;margin-top:10px}
 .th{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap}
 .th i{display:block;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,0,0,.15);position:relative}
-.th i::after{content:"가";position:absolute;inset:0;display:grid;place-items:center;font:600 15px/1 -apple-system,sans-serif;font-style:normal}
+.th i::after{content:var(--glyph,"가");position:absolute;inset:0;display:grid;place-items:center;font:600 15px/1 -apple-system,sans-serif;font-style:normal}
 .th.on i{outline:2.5px solid var(--accent);outline-offset:2px}
 .th.on{color:var(--ink);font-weight:600}
 </style>
@@ -165,7 +167,7 @@ header,main,nav.bottom{padding-left:env(safe-area-inset-left,0px);padding-right:
 <body class="redletter">
 <header><div class="chips" id="chips"></div></header>
 
-<main id="main"><div class="loading">불러오는 중…</div></main>
+<main id="main"><div class="loading" data-i="loading">불러오는 중…</div></main>
 <div class="dl" id="dl" hidden></div>
 
 <nav class="bottom">
@@ -183,8 +185,8 @@ header,main,nav.bottom{padding-left:env(safe-area-inset-left,0px);padding-right:
 <div class="ov" id="ovBook">
   <div class="sheet">
     <div class="sh-head">
-      <h2 id="chooserTitle">책 선택</h2>
-      <div class="seg" id="testSeg"><button data-t="ot">구약</button><button data-t="nt">신약</button></div>
+      <h2 id="chooserTitle" data-i="chooser">책 선택</h2>
+      <div class="seg" id="testSeg"><button data-t="ot" data-i="ot">구약</button><button data-t="nt" data-i="nt">신약</button></div>
       <button class="x" data-close>×</button>
     </div>
     <div class="sh-body" id="chooserBody"></div>
@@ -194,22 +196,24 @@ header,main,nav.bottom{padding-left:env(safe-area-inset-left,0px);padding-right:
 <!-- settings -->
 <div class="ov" id="ovSet">
   <div class="sheet">
-    <div class="sh-head"><h2>보기 설정</h2><button class="x" data-close>×</button></div>
+    <div class="sh-head"><h2 data-i="viewSet">보기 설정</h2><button class="x" data-close>×</button></div>
     <div class="sh-body">
-      <div class="set col"><div>배경 색</div><div class="themes" id="themes"></div></div>
-      <div class="set col"><div>화면 회전<span class="hint" id="orHint"></span></div>
-        <div class="seg" id="orSeg" style="align-self:flex-start;margin-top:8px"><button data-o="auto">자동</button><button data-o="portrait">세로 고정</button><button data-o="landscape">가로 고정</button></div></div>
-      <div class="set"><div>배치<span class="hint">나란히: 언어별 열 · 세로: 절마다 언어를 위아래로</span></div>
-        <div class="seg" id="layoutSeg"><button data-l="auto">자동</button><button data-l="side">나란히</button><button data-l="stack">세로</button></div></div>
-      <div class="set"><div>영어 번역본<span class="hint">KJV 흠정역 · WEB 현대 영어 · ESV</span></div>
+      <div class="set col"><div>Language · <span data-i="uiLang">메뉴 언어</span></div>
+        <div class="seg" id="uiSeg" style="align-self:flex-start;margin-top:8px;max-width:100%"><button data-u="ko" lang="ko">한국어</button><button data-u="ja" lang="ja">日本語</button><button data-u="en" lang="en">English</button><button data-u="zh" lang="zh-Hant">中文</button></div></div>
+      <div class="set col"><div data-i="bg">배경 색</div><div class="themes" id="themes"></div></div>
+      <div class="set col"><div><span data-i="rot">화면 회전</span><span class="hint" id="orHint"></span></div>
+        <div class="seg" id="orSeg" style="align-self:flex-start;margin-top:8px"><button data-o="auto" data-i="auto">자동</button><button data-o="portrait" data-i="portrait">세로 고정</button><button data-o="landscape" data-i="landscape">가로 고정</button></div></div>
+      <div class="set"><div><span data-i="layout">배치</span><span class="hint" data-i="layoutHint">나란히: 언어별 열 · 세로: 절마다 언어를 위아래로</span></div>
+        <div class="seg" id="layoutSeg"><button data-l="auto" data-i="auto">자동</button><button data-l="side" data-i="side">나란히</button><button data-l="stack" data-i="stack">세로</button></div></div>
+      <div class="set"><div><span data-i="enVer">영어 번역본</span><span class="hint" data-i="enHint">KJV 흠정역 · WEB 현대 영어 · ESV</span></div>
         <div class="seg" id="enSeg"><button data-e="kjv">KJV</button><button data-e="web">WEB</button><button data-e="esv">ESV</button></div></div>
-      <div class="set"><div>ESV 본문<span class="hint" id="esvState">확인 중…</span></div>
-        <div style="display:flex;gap:6px;flex:none"><label class="offbtn" id="esvPick">파일 불러오기<input type="file" id="esvFile" accept=".json,application/json" hidden></label><button class="offbtn" id="esvDel" hidden>삭제</button></div></div>
-      <div class="set"><div>후리가나 (ふりがな)</div><button class="sw" id="swRuby"></button></div>
-      <div class="set"><div>예수님 말씀 빨간 글씨<span class="hint">영어 본문에만 표시됩니다</span></div><button class="sw" id="swRed"></button></div>
-      <div class="set"><div>글자 크기</div><div class="fsz"><button id="fsDown">−</button><span id="fsVal">18</span><button id="fsUp">+</button></div></div>
-      <div class="set"><div>오프라인 저장<span class="hint" id="offState">확인 중…</span></div><button class="offbtn" id="offRetry" hidden>다시 저장</button></div>
-      <div class="set"><div>언어 순서<span class="hint">위쪽 언어 버튼을 길게 누른 채 좌우로 끌면 순서가 바뀝니다. 맨 앞 언어가 책 이름의 기본 언어가 됩니다.</span></div></div>
+      <div class="set"><div><span data-i="esvText">ESV 본문</span><span class="hint" id="esvState">확인 중…</span></div>
+        <div style="display:flex;gap:6px;flex:none"><label class="offbtn" id="esvPick">파일 불러오기<input type="file" id="esvFile" accept=".json,application/json" hidden></label><button class="offbtn" id="esvDel" hidden data-i="del">삭제</button></div></div>
+      <div class="set"><div data-i="ruby">후리가나 (ふりがな)</div><button class="sw" id="swRuby"></button></div>
+      <div class="set"><div><span data-i="red">예수님 말씀 빨간 글씨</span><span class="hint" data-i="redHint">영어 본문에만 표시됩니다</span></div><button class="sw" id="swRed"></button></div>
+      <div class="set"><div data-i="fontSize">글자 크기</div><div class="fsz"><button id="fsDown">−</button><span id="fsVal">18</span><button id="fsUp">+</button></div></div>
+      <div class="set"><div><span data-i="offline">오프라인 저장</span><span class="hint" id="offState">확인 중…</span></div><button class="offbtn" id="offRetry" hidden data-i="retry">다시 저장</button></div>
+      <div class="set"><div><span data-i="order">언어 순서</span><span class="hint" data-i="orderHint">위쪽 언어 버튼을 길게 누른 채 좌우로 끌면 순서가 바뀝니다. 맨 앞 언어가 책 이름의 기본 언어가 됩니다.</span></div></div>
     </div>
   </div>
 </div>
@@ -225,6 +229,9 @@ const LANG={
   ko:{label:"한국어",sub:"개역한글",lang:"ko",chap:(n,c)=>`${n} ${c}장`},
   zh:{label:"中文",sub:"和合本",lang:"zh",chap:(n,c)=>`${n} 第${c}章`}
 };
+const I18N={"ko":{"appTitle":"다국어 성경 리더","loading":"불러오는 중…","checking":"확인 중…","prev":"이전 장","next":"다음 장","settings":"설정","chooser":"책 선택","ot":"구약","nt":"신약","viewSet":"보기 설정","uiLang":"메뉴 언어","bg":"배경 색","rot":"화면 회전","auto":"자동","portrait":"세로 고정","landscape":"가로 고정","layout":"배치","layoutHint":"나란히: 언어별 열 · 세로: 절마다 언어를 위아래로","side":"나란히","stack":"세로","enVer":"영어 번역본","enHint":"KJV 흠정역 · WEB 현대 영어 · ESV","esvText":"ESV 본문","ruby":"후리가나 (ふりがな)","red":"예수님 말씀 빨간 글씨","redHint":"영어 본문에만 표시됩니다","fontSize":"글자 크기","offline":"오프라인 저장","retry":"다시 저장","order":"언어 순서","orderHint":"위쪽 언어 버튼을 길게 누른 채 좌우로 끌면 순서가 바뀝니다. 맨 앞 언어가 책 이름의 기본 언어가 됩니다.","importFile":"파일 불러오기","importAgain":"다시 불러오기","del":"삭제","notReady":"준비 중","loadFail":"본문을 불러오지 못했습니다. 새로고침해 주십시오.","noLang":"위에서 언어를 하나 이상 켜 주십시오.","prevVerse":"(앞 절에 포함)","noVerse":"(없음)","offUnsupported":"이 브라우저는 오프라인 저장을 지원하지 않습니다.","offNoSpace":"저장 공간을 사용할 수 없습니다.","offAll":"66권 모두 저장됨 · 인터넷 없이 읽을 수 있습니다.","offSaving":"저장 중 {n}/66권","offBanner":"오프라인용 저장 중 {n}/66","offPartial":"{n}/66권 저장됨 · 인터넷에 연결되면 '다시 저장'을 눌러 주십시오.","offFailBanner":"일부 저장 실패 ({n}/66) · 설정에서 다시 저장","offDone":"오프라인 저장 완료 ✓","offNeedWeb":"웹 주소(https)에서 열었을 때만 오프라인 저장이 됩니다.","esvSaved":"이 기기에 저장됨 · GitHub에는 올라가지 않습니다.","esvNeed":"ESV.json 파일을 한 번 불러오면 이 기기에만 저장됩니다.","esvDone":"불러오기 완료 · 이 기기에 저장되었습니다.","esvFail":"불러오지 못했습니다: {e}","esvFormat":"ESV 형식의 파일이 아닙니다.","esvBooks":"66권이 아니라 {n}권이 들어 있습니다.","esvChaps":"{b}의 장 수가 맞지 않습니다.","orIOS":"iPhone·iPad에서는 앱 안에서 회전을 고정할 수 없습니다. 제어 센터의 '화면 방향 잠금'을 사용해 주십시오.","orAuto":"기기 방향에 따라 회전합니다.","orP":"세로로 고정되었습니다.","orL":"가로로 고정되었습니다.","orInstall":"홈 화면에 설치한 앱으로 실행했을 때만 고정할 수 있습니다."},"ja":{"appTitle":"多言語聖書リーダー","loading":"読み込み中…","checking":"確認中…","prev":"前の章","next":"次の章","settings":"設定","chooser":"書を選ぶ","ot":"旧約","nt":"新約","viewSet":"表示設定","uiLang":"メニューの言語","bg":"背景色","rot":"画面の回転","auto":"自動","portrait":"縦に固定","landscape":"横に固定","layout":"レイアウト","layoutHint":"横並び：言語ごとの列 · 縦積み：節ごとに言語を上下に","side":"横並び","stack":"縦積み","enVer":"英語の訳","enHint":"KJV 欽定訳 · WEB 現代英語 · ESV","esvText":"ESV 本文","ruby":"ふりがな","red":"イエスの言葉を赤字で表示","redHint":"英語本文のみ","fontSize":"文字サイズ","offline":"オフライン保存","retry":"再保存","order":"言語の順番","orderHint":"上の言語ボタンを長押しして左右にドラッグすると順番が変わります。先頭の言語が書名の表示言語になります。","importFile":"ファイルを読み込む","importAgain":"再読み込み","del":"削除","notReady":"準備中","loadFail":"本文を読み込めませんでした。再読み込みしてください。","noLang":"上で言語を一つ以上選んでください。","prevVerse":"（前の節に含む）","noVerse":"（なし）","offUnsupported":"このブラウザはオフライン保存に対応していません。","offNoSpace":"保存領域を使用できません。","offAll":"全66巻を保存済み · インターネットなしで読めます。","offSaving":"保存中 {n}/66巻","offBanner":"オフライン用に保存中 {n}/66","offPartial":"{n}/66巻を保存 · インターネットに接続して「再保存」を押してください。","offFailBanner":"一部保存できません ({n}/66) · 設定で再保存","offDone":"オフライン保存完了 ✓","offNeedWeb":"ウェブアドレス(https)で開いた場合のみオフライン保存できます。","esvSaved":"この端末に保存済み · GitHubにはアップロードされません。","esvNeed":"ESV.json を一度読み込むと、この端末にのみ保存されます。","esvDone":"読み込み完了 · この端末に保存しました。","esvFail":"読み込めませんでした: {e}","esvFormat":"ESV形式のファイルではありません。","esvBooks":"66巻ではなく{n}巻が入っています。","esvChaps":"{b}の章数が一致しません。","orIOS":"iPhone・iPadではアプリ内で回転を固定できません。コントロールセンターの「画面縦向きのロック」を使ってください。","orAuto":"端末の向きに合わせて回転します。","orP":"縦向きに固定しました。","orL":"横向きに固定しました。","orInstall":"ホーム画面に追加したアプリでのみ固定できます。"},"en":{"appTitle":"Multilingual Bible Reader","loading":"Loading…","checking":"Checking…","prev":"Previous chapter","next":"Next chapter","settings":"Settings","chooser":"Books","ot":"OT","nt":"NT","viewSet":"Display settings","uiLang":"Menu language","bg":"Background","rot":"Rotation","auto":"Auto","portrait":"Portrait","landscape":"Landscape","layout":"Layout","layoutHint":"One column each, or stacked","side":"Columns","stack":"Stacked","enVer":"English version","enHint":"KJV · WEB (modern English) · ESV","esvText":"ESV text","ruby":"Furigana (ふりがな)","red":"Words of Jesus in red","redHint":"English text only","fontSize":"Text size","offline":"Offline storage","retry":"Save again","order":"Language order","orderHint":"Long-press a language button at the top and drag to reorder. The first language is used for book names.","importFile":"Import file","importAgain":"Import again","del":"Delete","notReady":"Not ready","loadFail":"Could not load the text. Please reload.","noLang":"Turn on at least one language above.","prevVerse":"(included in the previous verse)","noVerse":"(omitted)","offUnsupported":"This browser does not support offline storage.","offNoSpace":"Storage is not available.","offAll":"All 66 books saved · readable without internet.","offSaving":"Saving {n}/66 books","offBanner":"Saving for offline use {n}/66","offPartial":"{n}/66 books saved · connect to the internet and tap “Save again”.","offFailBanner":"Some books not saved ({n}/66) · retry in Settings","offDone":"Offline copy ready ✓","offNeedWeb":"Offline storage works only when opened from a web address (https).","esvSaved":"Saved on this device · never uploaded to GitHub.","esvNeed":"Import ESV.json once; it is kept on this device only.","esvDone":"Import complete · saved on this device.","esvFail":"Import failed: {e}","esvFormat":"This is not an ESV data file.","esvBooks":"The file has {n} books instead of 66.","esvChaps":"Chapter count does not match for {b}.","orIOS":"iPhone and iPad do not allow apps to lock rotation. Use Rotation Lock in Control Center.","orAuto":"Rotates with the device.","orP":"Locked to portrait.","orL":"Locked to landscape.","orInstall":"Locking works only in the app installed to the home screen."},"zh":{"appTitle":"多語聖經閱讀器","loading":"載入中…","checking":"確認中…","prev":"上一章","next":"下一章","settings":"設定","chooser":"選擇書卷","ot":"舊約","nt":"新約","viewSet":"顯示設定","uiLang":"選單語言","bg":"背景顏色","rot":"螢幕旋轉","auto":"自動","portrait":"鎖定直向","landscape":"鎖定橫向","layout":"版面","layoutHint":"並排：每種語言一欄 · 上下：逐節上下排列","side":"並排","stack":"上下","enVer":"英文譯本","enHint":"KJV 欽定本 · WEB 現代英語 · ESV","esvText":"ESV 經文","ruby":"振假名 (ふりがな)","red":"耶穌的話以紅字顯示","redHint":"僅適用於英文經文","fontSize":"文字大小","offline":"離線儲存","retry":"重新儲存","order":"語言順序","orderHint":"長按上方的語言按鈕並左右拖動即可調整順序。排在最前的語言用於顯示書卷名稱。","importFile":"匯入檔案","importAgain":"重新匯入","del":"刪除","notReady":"準備中","loadFail":"無法載入經文，請重新整理。","noLang":"請在上方至少開啟一種語言。","prevVerse":"（併入上一節）","noVerse":"（無）","offUnsupported":"此瀏覽器不支援離線儲存。","offNoSpace":"無法使用儲存空間。","offAll":"66卷已全部儲存 · 無需網路即可閱讀。","offSaving":"儲存中 {n}/66卷","offBanner":"離線儲存中 {n}/66","offPartial":"已儲存 {n}/66 卷 · 連上網路後請按「重新儲存」。","offFailBanner":"部分儲存失敗 ({n}/66) · 請在設定中重試","offDone":"離線儲存完成 ✓","offNeedWeb":"僅在透過網址 (https) 開啟時才能離線儲存。","esvSaved":"已儲存於本裝置 · 不會上傳到 GitHub。","esvNeed":"匯入一次 ESV.json 後，僅儲存於本裝置。","esvDone":"匯入完成 · 已儲存於本裝置。","esvFail":"匯入失敗：{e}","esvFormat":"不是 ESV 格式的檔案。","esvBooks":"檔案包含 {n} 卷，而非 66 卷。","esvChaps":"{b} 的章數不符。","orIOS":"iPhone、iPad 無法在 App 內鎖定旋轉，請使用控制中心的「螢幕方向鎖定」。","orAuto":"隨裝置方向旋轉。","orP":"已鎖定為直向。","orL":"已鎖定為橫向。","orInstall":"僅在安裝到主畫面的 App 中才能鎖定。"}};
+const THEME_NAMES={"ivory":["아이보리","生成り","Ivory","象牙"],"white":["흰색","白","White","白色"],"sepia":["세피아","セピア","Sepia","復古"],"green":["연녹색","若草","Green","淡綠"],"gray":["회색","灰色","Gray","灰色"],"dark":["어둡게","ダーク","Dark","深色"],"black":["검정","黒","Black","黑色"]};
+const UI=["ko","ja","en","zh"];
 const THEMES=[["ivory","아이보리","#fbf9f5","#1f1d1a"],["white","흰색","#ffffff","#1a1a1a"],["sepia","세피아","#f4ecd8","#3b2f1e"],["green","연녹색","#e8f1e4","#1f2a1e"],["gray","회색","#ecedef","#1d1f23"],["dark","어둡게","#17161a","#e6e1d8"],["black","검정","#000000","#d8d4cc"]];
 
 const store={get(k,d){try{const v=localStorage.getItem("bible."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -237,12 +244,15 @@ const S={
   ruby:store.get("ruby",true), red:store.get("red",true),
   theme:store.get("theme",store.get("dark",false)?"dark":"ivory"),
   fs:store.get("fs",18),
-  orient:store.get("orient","auto")
+  orient:store.get("orient","auto"),
+  ui:store.get("ui","ko")
 };
+if(!UI.includes(S.ui)) S.ui="ko";
+const t=(k,v)=>I18N[S.ui][k].replace(/\{(\w)\}/g,(m,n)=>v&&n in v?v[n]:m);
 if(!Array.isArray(S.order)||S.order.length!==4||!["ja","en","ko","zh"].every(x=>S.order.includes(x))) S.order=["ja","en","ko","zh"];
 let META=null; const cache=new Map();
 const $=id=>document.getElementById(id);
-function save(){for(const k of["cols","order","en","layout","ruby","red","theme","fs","orient"]) store.set(k,S[k])}
+function save(){for(const k of["cols","order","en","layout","ruby","red","theme","fs","orient","ui"]) store.set(k,S[k])}
 
 function fetchBook(n){
   if(cache.has(n)) return cache.get(n);
@@ -252,9 +262,10 @@ function fetchBook(n){
 const ruby=s=>s.replace(/｜([^《｜]+)《([^》]+)》/g,"<ruby>$1<rt>$2</rt></ruby>");
 function verseHTML(lang,txt){
   if(txt==null||txt==="") return '<span class="missing">—</span>';
-  if(txt==="[@]") return '<span class="merged">(앞 절에 포함)</span>';
+  if(txt==="[@]") return `<span class="merged">${t("prevVerse")}</span>`;
   return lang==="ja"?ruby(txt):txt;
 }
+const enNote=(id,h)=>id==="en"?h.replace('<span class="merged">(없음)</span>',`<span class="merged">${t("noVerse")}</span>`):h;
 const hasKo=()=>!!(META&&META.ko);
 const available=id=>id!=="ko"||hasKo();
 function activeCols(){return S.order.filter(id=>S.cols[id]&&available(id))}
@@ -283,7 +294,7 @@ function applyLook(){
 }
 function chipHTML(id){
   const l=LANG[id], sub=id==="en"?S.en.toUpperCase():l.sub;
-  if(!available(id)) return `<button class="chip off-data" data-col="${id}" data-na="1">${l.label}<span class="sub">준비 중</span></button>`;
+  if(!available(id)) return `<button class="chip off-data" data-col="${id}" data-na="1">${l.label}<span class="sub">${t("notReady")}</span></button>`;
   return `<button class="chip${S.cols[id]?" on":""}" data-col="${id}">${l.label}<span class="sub">${sub}</span></button>`;
 }
 function renderChips(){$("chips").innerHTML=S.order.map(chipHTML).join("")}
@@ -296,14 +307,15 @@ function updateTitle(){
 async function render(keepScroll){
   const b=S.book,c=S.ch;
   updateTitle();
-  location.hash=`b${b}-c${c}`;
+  // replace, not push: otherwise the system back gesture walks through every chapter read
+  try{ history.replaceState(null,"",`#b${b}-c${c}`); }catch(e){}
   store.set("book",b); store.set("ch",c);
   let data;
   if(S.en==="esv"&&!ESV){ await loadEsv(); if(!ESV){ S.en="kjv"; save(); renderChips(); } }
-  try{ data=await fetchBook(b); }catch(e){ $("main").innerHTML='<div class="loading">본문을 불러오지 못했습니다. 새로고침해 주십시오.</div>'; return; }
+  try{ data=await fetchBook(b); }catch(e){ $("main").innerHTML=`<div class="loading">${t("loadFail")}</div>`; return; }
   if(S.book!==b||S.ch!==c) return;
   const cols=activeCols();
-  if(!cols.length){ $("main").innerHTML='<div class="loading">위에서 언어를 하나 이상 켜 주십시오.</div>'; return; }
+  if(!cols.length){ $("main").innerHTML=`<div class="loading">${t("noLang")}</div>`; return; }
   const src=id=>id!=="en"?data[id]:(S.en==="esv"?ESV[b-1]:data[S.en]);
   const nv=Math.max(...["ja","kjv","web","zh"].map(k=>(data[k][c-1]||[]).length));
   const tpl=`repeat(${cols.length},minmax(0,1fr))`;
@@ -313,7 +325,7 @@ async function render(keepScroll){
     rows+=`<div class="row" id="v${v}" data-v="${v}" style="grid-template-columns:${tpl}"><div class="rvn">${v}</div>`;
     for(const id of cols){
       const arr=src(id);
-      rows+=`<div class="cell" lang="${LANG[id].lang}"><span class="lt">${LANG[id].label}</span><span class="vn">${v}</span>${verseHTML(id,arr&&arr[c-1]?arr[c-1][v-1]:null)}</div>`;
+      rows+=`<div class="cell" lang="${LANG[id].lang}"><span class="lt">${LANG[id].label}</span><span class="vn">${v}</span>${enNote(id,verseHTML(id,arr&&arr[c-1]?arr[c-1][v-1]:null))}</div>`;
     }
     rows+="</div>";
   }
@@ -380,7 +392,16 @@ $("chooserBody").addEventListener("click",e=>{
 $("testSeg").addEventListener("click",e=>{const t=e.target.closest("[data-t]");if(t){chooserTest=t.dataset.t;showBooks(chooserTest===(S.book<=39?"ot":"nt")?S.book:0)}});
 
 /* ---------- settings ---------- */
-$("themes").innerHTML=THEMES.map(([id,name,bg,fg])=>`<button class="th" data-th="${id}"><i style="background:${bg};color:${fg}"></i>${name}</button>`).join("");
+function renderThemes(){$("themes").innerHTML=THEMES.map(([id,,bg,fg])=>`<button class="th" data-th="${id}"><i style="background:${bg};color:${fg}"></i>${THEME_NAMES[id][UI.indexOf(S.ui)]}</button>`).join("")}
+function applyLang(){
+  const root=document.documentElement;
+  root.lang=S.ui==="zh"?"zh-Hant":S.ui;
+  root.style.setProperty("--glyph",JSON.stringify({ko:"가",ja:"あ",en:"A",zh:"文"}[S.ui]));
+  document.title=t("appTitle");
+  document.querySelectorAll("[data-i]").forEach(el=>el.textContent=t(el.dataset.i));
+  $("prev").setAttribute("aria-label",t("prev")); $("next").setAttribute("aria-label",t("next")); $("openSet").setAttribute("aria-label",t("settings"));
+  renderThemes(); showOff();
+}
 function syncSettings(){
   [...$("themes").children].forEach(x=>x.classList.toggle("on",x.dataset.th===S.theme));
   [...$("layoutSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.l===S.layout));
@@ -388,7 +409,9 @@ function syncSettings(){
   [...$("enSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.e===S.en));
   $("swRuby").classList.toggle("on",S.ruby); $("swRed").classList.toggle("on",S.red);
   $("fsVal").textContent=S.fs;
+  [...$("uiSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.u===S.ui));
 }
+$("uiSeg").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;S.ui=b.dataset.u;save();applyLang();syncSettings();renderChips();esvUI();applyOrient();showOff();render(true)};
 $("themes").onclick=e=>{const t=e.target.closest("[data-th]");if(!t)return;S.theme=t.dataset.th;save();syncSettings();applyLook()};
 $("layoutSeg").onclick=e=>{const t=e.target.closest("[data-l]");if(!t)return;S.layout=t.dataset.l;save();syncSettings();applyLook();render(true)};
 $("enSeg").onclick=e=>{const t=e.target.closest("[data-e]");if(!t||t.disabled)return;S.en=t.dataset.e;save();syncSettings();renderChips();render(true)};
@@ -493,11 +516,31 @@ addEventListener("keydown",e=>{
   if(document.querySelector(".ov.open")) return;
   if(e.key==="ArrowLeft") step(-1); if(e.key==="ArrowRight") step(1);
 });
-let tx=0,ty=0,tt=0;
-$("main").addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
-$("main").addEventListener("touchend",e=>{
-  const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
-  if(Date.now()-tt<600&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8) step(dx<0?1:-1);
+/* ---------- swipe: only a deliberate, clearly horizontal one-finger swipe turns the chapter ---------- */
+let sw=null;
+const main=$("main");
+main.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1){ sw=null; return; }           // pinch zoom etc.
+  const p=e.touches[0];
+  if(p.clientX<24||p.clientX>innerWidth-24){ sw=null; return; } // system back gesture at the edges
+  sw={x:p.clientX,y:p.clientY,t:Date.now(),s:scrollY,dir:null,far:0};
+},{passive:true});
+main.addEventListener("touchmove",e=>{
+  if(!sw) return;
+  if(e.touches.length!==1){ sw=null; return; }
+  const p=e.touches[0],dx=p.clientX-sw.x,dy=p.clientY-sw.y;
+  // the first movement decides: a gesture that starts as scrolling never turns the page
+  if(!sw.dir){ if(Math.hypot(dx,dy)<12) return; if(Math.abs(dx)<Math.abs(dy)*2){ sw=null; return; } sw.dir=Math.sign(dx); }
+  sw.far=Math.max(sw.far,dx*sw.dir);
+},{passive:true});
+main.addEventListener("touchcancel",()=>{sw=null},{passive:true});
+main.addEventListener("touchend",e=>{
+  const g=sw; sw=null;
+  if(!g||!g.dir||e.touches.length) return;
+  const p=e.changedTouches[0],dx=(p.clientX-g.x)*g.dir,dy=Math.abs(p.clientY-g.y);
+  const need=Math.min(200,Math.max(110,innerWidth*0.3));
+  if(dx>=need && dy<=dx*0.5 && g.far-dx<30 && Date.now()-g.t<800 && Math.abs(scrollY-g.s)<12 && !getSelection().toString())
+    step(g.dir<0?1:-1);
 },{passive:true});
 let rz; addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{const was=document.body.classList.contains("stack");applyLook();positionHead();if(was!==isStack())render(true)},150)});
 function fromHash(){const m=/^#b(\d+)-c(\d+)$/.exec(location.hash);if(m){const b=+m[1],c=+m[2];if(b>=1&&b<=66&&c>=1){S.book=b;S.ch=c;return true}}return false}
@@ -506,7 +549,9 @@ addEventListener("hashchange",()=>{const b=S.book,c=S.ch;if(fromHash()&&(b!==S.b
 /* ---------- offline: register the service worker and store every book on the device ---------- */
 const DATA_CACHE="bible-data-v1";
 let offBusy=false;
-function offMsg(t){ $("offState").textContent=t; }
+let offKey="checking",offVars;
+function showOff(){ $("offState").textContent=t(offKey,offVars); }
+function offMsg(k,v){ offKey=k; offVars=v; showOff(); }
 function banner(done,total,text){
   const el=$("dl");
   if(text===null){ el.hidden=true; return; }
@@ -515,26 +560,26 @@ function banner(done,total,text){
 }
 async function ensureOffline(){
   if(offBusy) return;
-  if(!("caches" in window)){ offMsg("이 브라우저는 오프라인 저장을 지원하지 않습니다."); return; }
+  if(!("caches" in window)){ offMsg("offUnsupported"); return; }
   offBusy=true; $("offRetry").hidden=true;
   try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
-  let cache; try{ cache=await caches.open(DATA_CACHE); }catch(e){ offMsg("저장 공간을 사용할 수 없습니다."); offBusy=false; return; }
+  let cache; try{ cache=await caches.open(DATA_CACHE); }catch(e){ offMsg("offNoSpace"); offBusy=false; return; }
   const urls=[]; for(let i=1;i<=66;i++) urls.push(new URL("data/"+String(i).padStart(2,"0")+".json",location.href).href);
   const missing=[]; for(const u of urls){ if(!(await cache.match(u))) missing.push(u); }
   let done=66-missing.length;
-  if(!missing.length){ offMsg("66권 모두 저장됨 · 인터넷 없이 읽을 수 있습니다."); offBusy=false; return; }
+  if(!missing.length){ offMsg("offAll"); offBusy=false; return; }
   let failed=0;
   for(const u of missing){
-    offMsg(`저장 중 ${done}/66권`); banner(done,66,`오프라인용 저장 중 ${done}/66`);
+    offMsg("offSaving",{n:done}); banner(done,66,t("offBanner",{n:done}));
     try{ const r=await fetch(u,{cache:"no-store"}); if(!r.ok) throw 0; await cache.put(u,r); done++; }
     catch(e){ failed++; }
   }
   if(failed){
-    offMsg(`${done}/66권 저장됨 · 인터넷에 연결되면 '다시 저장'을 눌러 주십시오.`); $("offRetry").hidden=false;
-    banner(0,0,`일부 저장 실패 (${done}/66) · 설정에서 다시 저장`); setTimeout(()=>banner(0,0,null),5000);
+    offMsg("offPartial",{n:done}); $("offRetry").hidden=false;
+    banner(0,0,t("offFailBanner",{n:done})); setTimeout(()=>banner(0,0,null),5000);
   }else{
-    offMsg("66권 모두 저장됨 · 인터넷 없이 읽을 수 있습니다.");
-    banner(0,0,"오프라인 저장 완료 ✓"); setTimeout(()=>banner(0,0,null),2500);
+    offMsg("offAll");
+    banner(0,0,t("offDone")); setTimeout(()=>banner(0,0,null),2500);
   }
   offBusy=false;
 }
@@ -580,14 +625,14 @@ function psalmVerse1(v){
 }
 function convertEsv(obj){
   const books=obj&&obj.books;
-  if(!books||typeof books!=="object") throw new Error("ESV 형식의 파일이 아닙니다.");
+  if(!books||typeof books!=="object") throw new Error(t("esvFormat"));
   const names=Object.keys(books);
-  if(names.length!==66) throw new Error(`66권이 아니라 ${names.length}권이 들어 있습니다.`);
+  if(names.length!==66) throw new Error(t("esvBooks",{n:names.length}));
   const out=names.map((n,bi)=>books[n].map(ch=>ch.map((v,vi)=>bi===18&&vi===0?psalmVerse1(v):joinTokens(v))));
   // align with the KJV verse numbering the other translations share
   const j3=out[63][0]; if(j3&&j3.length===15){ j3[13]=j3[13]+" "+j3[14]; j3.length=14; }
   const r12=out[65][11]; if(r12&&r12.length===18&&/merged/.test(r12[17])) r12.length=17;
-  if(META) for(let i=0;i<66;i++) if(out[i].length!==META.chapters[i]) throw new Error(`${KO[i]}의 장 수가 맞지 않습니다.`);
+  if(META) for(let i=0;i<66;i++) if(out[i].length!==META.chapters[i]) throw new Error(t("esvChaps",{b:S.ui==="ko"?KO[i]:bookName(S.ui,i+1)}));
   return out;
 }
 async function loadEsv(){
@@ -596,23 +641,23 @@ async function loadEsv(){
 }
 function esvUI(){
   const has=!!ESV;
-  $("esvState").textContent=has?"이 기기에 저장됨 · GitHub에는 올라가지 않습니다.":"ESV.json 파일을 한 번 불러오면 이 기기에만 저장됩니다.";
+  $("esvState").textContent=t(has?"esvSaved":"esvNeed");
   $("esvDel").hidden=!has;
-  $("esvPick").firstChild.textContent=has?"다시 불러오기":"파일 불러오기";
+  $("esvPick").firstChild.textContent=t(has?"importAgain":"importFile");
   const b=$("enSeg").querySelector('[data-e="esv"]'); b.disabled=!has; b.style.opacity=has?"":".4";
 }
 $("esvFile").addEventListener("change",async e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
-  $("esvState").textContent="불러오는 중…";
+  $("esvState").textContent=t("loading");
   try{
     const obj=JSON.parse((await f.text()).replace(/^﻿/,""));
     const data=convertEsv(obj);
     const c=await caches.open(USER_CACHE);
     await c.put(ESV_KEY(),new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json"}}));
     ESV=data; S.en="esv"; save(); esvUI(); syncSettings(); renderChips(); render(true);
-    $("esvState").textContent="불러오기 완료 · 이 기기에 저장되었습니다.";
+    $("esvState").textContent=t("esvDone");
   }catch(err){
-    $("esvState").textContent="불러오지 못했습니다: "+(err&&err.message||err);
+    $("esvState").textContent=t("esvFail",{e:err&&err.message||err});
   }
 });
 $("esvDel").onclick=async()=>{
@@ -628,12 +673,12 @@ const canLock=!isIOS&&!!(screen.orientation&&screen.orientation.lock);
 async function applyOrient(){
   const hint=$("orHint");
   if(!canLock){
-    hint.textContent="iPhone·iPad에서는 앱 안에서 회전을 고정할 수 없습니다. 제어 센터의 '화면 방향 잠금'을 사용해 주십시오.";
+    hint.textContent=t("orIOS");
     [...$("orSeg").children].forEach(b=>b.disabled=true); $("orSeg").style.opacity=.45; return;
   }
-  if(S.orient==="auto"){ try{screen.orientation.unlock()}catch(e){} hint.textContent="기기 방향에 따라 회전합니다."; return; }
-  try{ await screen.orientation.lock(S.orient); hint.textContent=S.orient==="portrait"?"세로로 고정되었습니다.":"가로로 고정되었습니다."; }
-  catch(e){ hint.textContent="홈 화면에 설치한 앱으로 실행했을 때만 고정할 수 있습니다."; }
+  if(S.orient==="auto"){ try{screen.orientation.unlock()}catch(e){} hint.textContent=t("orAuto"); return; }
+  try{ await screen.orientation.lock(S.orient); hint.textContent=t(S.orient==="portrait"?"orP":"orL"); }
+  catch(e){ hint.textContent=t("orInstall"); }
 }
 $("orSeg").onclick=e=>{const t=e.target.closest("[data-o]");if(!t||t.disabled)return;S.orient=t.dataset.o;save();syncSettings();applyOrient()};
 applyOrient();
@@ -641,10 +686,10 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostn
   navigator.serviceWorker.register("sw.js").catch(()=>{});
   addEventListener("load",()=>setTimeout(ensureOffline,800));
 }else{
-  offMsg("웹 주소(https)에서 열었을 때만 오프라인 저장이 됩니다.");
+  offMsg("offNeedWeb");
 }
 
-fromHash(); applyLook(); renderChips();
+applyLang(); fromHash(); applyLook(); renderChips();
 fetch("data/meta.json").then(r=>r.json()).then(m=>{META=m;renderChips();if(S.ch>META.chapters[S.book-1])S.ch=1;render()}).catch(()=>render());
 })();
 </script>
