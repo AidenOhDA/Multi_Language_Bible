@@ -60,6 +60,7 @@ main{max-width:1400px;margin:0 auto;padding:6px 10px calc(96px + var(--bot))}
 .colhead{display:grid;gap:18px;position:sticky;z-index:10;top:var(--hh,0px);transition:top .25s ease;background:var(--bg);padding:8px 6px 6px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);letter-spacing:.04em}
 .row{display:grid;gap:18px;padding:10px 6px;border-radius:10px;scroll-margin-top:110px}
 .row + .row{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.row.sel{background:color-mix(in srgb,var(--accent) 18%,var(--bg));border-top-color:transparent}
 .cell{font-size:var(--fs);line-height:1.75;min-width:0;overflow-wrap:anywhere}
 .vn{font-size:.62em;font-weight:700;color:var(--accent);margin-right:.35em;vertical-align:.25em;font-family:-apple-system,sans-serif}
 .cell[lang=ja]{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP",serif;line-height:2.05}
@@ -250,7 +251,7 @@ const S={
 if(!UI.includes(S.ui)) S.ui="ko";
 const t=(k,v)=>I18N[S.ui][k].replace(/\{(\w)\}/g,(m,n)=>v&&n in v?v[n]:m);
 if(!Array.isArray(S.order)||S.order.length!==4||!["ja","en","ko","zh"].every(x=>S.order.includes(x))) S.order=["ja","en","ko","zh"];
-let META=null; const cache=new Map();
+let META=null; const cache=new Map(); let sel=null; // highlighted verse: {key:"book:chapter", v}
 const $=id=>document.getElementById(id);
 function save(){for(const k of["cols","order","en","layout","ruby","red","theme","fs","orient","ui"]) store.set(k,S[k])}
 
@@ -322,7 +323,7 @@ async function render(keepScroll){
   const head=`<div class="colhead" style="grid-template-columns:${tpl}">${cols.map(id=>`<div>${LANG[id].label} · ${id==="en"?S.en.toUpperCase():LANG[id].sub}</div>`).join("")}</div>`;
   let rows="";
   for(let v=1;v<=nv;v++){
-    rows+=`<div class="row" id="v${v}" data-v="${v}" style="grid-template-columns:${tpl}"><div class="rvn">${v}</div>`;
+    rows+=`<div class="row${sel&&sel.key===b+":"+c&&sel.v===v?" sel":""}" id="v${v}" data-v="${v}" style="grid-template-columns:${tpl}"><div class="rvn">${v}</div>`;
     for(const id of cols){
       const arr=src(id);
       rows+=`<div class="cell" lang="${LANG[id].lang}"><span class="lt">${LANG[id].label}</span><span class="vn">${v}</span>${enNote(id,verseHTML(id,arr&&arr[c-1]?arr[c-1][v-1]:null))}</div>`;
@@ -509,7 +510,13 @@ addEventListener("scroll",()=>{
 document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-close]"))closeAll()}));
 $("main").addEventListener("click",e=>{
   if(getSelection().toString()) return;
-  setBars(!barsHidden);
+  const r=e.target.closest(".row");
+  if(!r){ setBars(!barsHidden); return; }
+  const on=!r.classList.contains("sel");
+  $("main").querySelectorAll(".row.sel").forEach(x=>x.classList.remove("sel"));
+  r.classList.toggle("sel",on);
+  sel=on?{key:S.book+":"+S.ch,v:+r.dataset.v}:null;
+  setBars(false); // a tap on a verse also brings hidden bars back
 });
 addEventListener("keydown",e=>{
   if(e.key==="Escape") closeAll();
@@ -538,7 +545,7 @@ main.addEventListener("touchend",e=>{
   const g=sw; sw=null;
   if(!g||!g.dir||e.touches.length) return;
   const p=e.changedTouches[0],dx=(p.clientX-g.x)*g.dir,dy=Math.abs(p.clientY-g.y);
-  const need=Math.min(200,Math.max(110,innerWidth*0.3));
+  const need=Math.max(40,innerWidth*0.15);
   if(dx>=need && dy<=dx*0.5 && g.far-dx<30 && Date.now()-g.t<800 && Math.abs(scrollY-g.s)<12 && !getSelection().toString())
     step(g.dir<0?1:-1);
 },{passive:true});
